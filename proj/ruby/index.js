@@ -21,6 +21,12 @@ $('m3e-nav-bar').on('change',()=>{
     }
 });
 
+function pasteHtmlSource(e){
+    const cd = e.originalEvent && e.originalEvent.clipboardData;
+    if(!cd || !Array.from(cd.types).includes('text/html')) return;
+    e.preventDefault();
+    document.execCommand('insertText',false,cd.getData('text/html'));
+};
 const $q_rt = $('.content.quick > div > :nth-child(2) > input');
 const $q_text = $('.content.quick > div > :nth-child(3) > input');
 const $q_preview = $('.quick-preview');
@@ -53,6 +59,8 @@ $q_rt.on('input',()=>{
 $q_text.on('input',()=>{
     update_preview();
 });
+$q_rt.on('paste',pasteHtmlSource);
+$q_text.on('paste',pasteHtmlSource);
 
 const $w_mode = $('.write-replace-ctrl > m3e-button:nth-child(1)');
 const $w_rt = $('.content.write > m3e-form-field > input');
@@ -217,3 +225,4 @@ $c_btn.on('click',()=>{
 $c_copy.on('click',()=>{
     navigator.clipboard.writeText($c_area.val());
 });
+$c_area.on('paste',pasteHtmlSource);

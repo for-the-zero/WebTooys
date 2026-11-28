@@ -103,7 +103,7 @@ function show_tools(list, sort, cate) {
                         <m3e-icon name="${item.icon.replace('--outlined','')}" variant="outlined" class="item-icon"></m3e-icon>
                         <h1>${item.name}</h1>
                         <p>${item.desc}</p>
-                        ${item.github ? `<m3e-assist-chip href="${item.github}" target="_blank">Source</m3e-assist-chip>` : ''}
+                        ${item.github ? `<m3e-assist-chip href="${item.github}" target="_blank" variant="elevated"><m3e-icon slot="icon" name="code"></m3e-icon>Source</m3e-assist-chip>` : ''}
                     </div>
                 </m3e-card>`);
             e_toollist.append(card);

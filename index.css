@@ -119,8 +119,8 @@ m3e-loading-indicator{
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: center;
-    min-width: 200px;
+    justify-content: flex-start;
+    /* min-width: 200px; */
     box-sizing: border-box;
     margin-top: 5px;
 }
@@ -131,8 +131,7 @@ m3e-form-field{
 .sort-cate-item m3e-select{
     margin-left: 10px;
     margin-right: 10px;
-    width: 160px;
-    max-width: 100%;
+    width: min(100%, 250px);
     box-sizing: border-box;
 }
 m3e-icon{
