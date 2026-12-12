@@ -1,0 +1,40 @@
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:"Google Sans","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f2fa;color:#1d1b20}
+  @media(prefers-color-scheme:dark){body{background:#141218;color:#e6e0e9}}
+  m3e-drawer-container{display:block;height:100dvh}
+  #app{display:flex;flex-direction:column;flex:1;min-width:0;height:100%}
+  #messages,.chips,#inputbar{width:100%;max-width:920px;margin-left:auto;margin-right:auto}
+  m3e-theme{display:block;height:100%}
+  .wrap{display:flex;flex-direction:column;height:100%}
+  #messages{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+  .row{display:flex;max-width:88%}
+  .row.user{align-self:flex-end}
+  .row.assistant{align-self:flex-start}
+  .bubble{border-radius:24px;padding:12px 16px;line-height:1.65;white-space:pre-wrap;word-break:break-word;font-size:15px}
+  .user .bubble{background:#6750a4;color:#fff;border-bottom-right-radius:6px}
+  .assistant .bubble{background:#ece6f0;color:#1d1b20;border-bottom-left-radius:6px;flex:1}
+  @media(prefers-color-scheme:dark){.assistant .bubble{background:#2b2930;color:#e6e0e9}.user .bubble{background:#d0bcff;color:#381e72}}
+  .who{font-size:11px;opacity:.65;margin:0 6px 3px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;padding:4px 16px 8px}
+  #settings{height:100%;overflow-y:auto;overflow-x:hidden;padding:16px;background:#ece6f0}
+  @media(prefers-color-scheme:dark){#settings{background:#211f26}}
+  #settings h3{margin:2px 0 10px;font-size:15px}
+  .setrow{margin:10px 0}
+  .setrow label.lab{display:flex;justify-content:space-between;font-size:13px;opacity:.85;margin-bottom:2px}
+  .setrow m3e-slider{display:block;width:100%;min-width:200px}
+  .switchrow{display:flex;align-items:center;gap:10px;font-size:14px;margin:10px 0}
+  #inputbar{display:flex;gap:8px;align-items:flex-end;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  #inputbar m3e-form-field{flex:1}
+  textarea{width:100%;border:0;outline:0;background:transparent;resize:none;font:inherit;font-size:15px;max-height:140px}
+  #ctxField{width:100%}
+  #ctx{width:100%;border:0;outline:0;background:transparent;resize:vertical;font:inherit;font-size:14px;min-height:44px}
+  #loading{position:fixed;inset:0;background:rgba(20,18,24,.45);display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;z-index:50;color:#fff;text-align:center;padding:20px}
+  #loading.hide{display:none}
+  #loading .msg{font-size:15px;line-height:1.6}
+  #aboutDlg a{color:#6750a4;text-decoration:none;border-bottom:1px solid currentColor}
+  @media(prefers-color-scheme:dark){#aboutDlg a{color:#d0bcff}}
+  .empty{text-align:center;opacity:.7;margin:auto;padding:24px;line-height:2}
+  #backendSeg{max-width:100%}
+  /* CDN 失败时兜底：未知元素至少可见 */
+  m3e-button,m3e-icon-button,m3e-fab{display:inline-flex}

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>迷你沅沅 · MiniYuanYuan 纯前端</title>
+<meta name="description" content="30M 小模型 MiniYuanYuan 纯前端推理：WebGPU / WASM 双后端，浏览器内直接运行。模型 CC BY-NC 4.0，UI 组件 @m3e/web (MIT)。">
+<meta name="keywords" content="MiniYuanYuan,迷你沅沅,小语言模型,WebGPU,WASM,纯前端,AI 聊天">
+<meta name="author" content="WebTooys">
+<meta property="og:title" content="迷你沅沅 · MiniYuanYuan 纯前端">
+<meta property="og:description" content="30M 小模型 MiniYuanYuan 纯前端推理：WebGPU / WASM 双后端，浏览器内直接运行。">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://cdn.jsdmirror.com" crossorigin>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://cdn.jsdmirror.com/npm/@fontsource/material-symbols-outlined@5.3.12/latin-400.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<script type="module" src="https://cdn.jsdmirror.com/npm/@m3e/web@2.14.1/dist/all.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="8a96c320-b541-482f-acd4-6fc1b3ec22dc"></script>
+<script type="module" async defer src="../../wtball.js"></script>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<m3e-theme color="#6750a4" scheme="auto" motion="expressive">
+<m3e-drawer-container id="dc" end end-mode="auto" end-divider>
+<div class="wrap" id="app">
+  <m3e-app-bar>
+    <span slot="title">迷你沅沅</span>
+    <span slot="subtitle" id="status">加载中…</span>
+    <m3e-icon-button slot="trailing" variant="standard" id="btnSettings" toggle aria-label="设置"><m3e-icon name="tune"></m3e-icon><m3e-drawer-toggle for="settings"></m3e-drawer-toggle></m3e-icon-button>
+    <m3e-icon-button slot="trailing" variant="standard" id="btnNew" aria-label="新对话"><m3e-icon name="add_circle"></m3e-icon></m3e-icon-button>
+    <m3e-icon-button slot="trailing" variant="standard" id="btnAbout" aria-label="关于"><m3e-icon name="info"></m3e-icon></m3e-icon-button>
+  </m3e-app-bar>
+
+  <div id="messages"><div class="empty" id="emptyHint">30M 小模型 · 纯前端推理<br>试试问它问题，或展开设置切换 WebGPU / WASM</div></div>
+  <div class="chips" id="chips">
+    <m3e-assist-chip variant="elevated" class="chip"><m3e-icon slot="icon" name="auto_awesome"></m3e-icon>你好，你是谁？</m3e-assist-chip>
+    <m3e-assist-chip variant="elevated" class="chip"><m3e-icon slot="icon" name="auto_awesome"></m3e-icon>帮我改一下病句：我家客厅三十平方米。</m3e-assist-chip>
+    <m3e-assist-chip variant="elevated" class="chip"><m3e-icon slot="icon" name="auto_awesome"></m3e-icon>苹果是什么？</m3e-assist-chip>
+  </div>
+
+  <div id="inputbar">
+    <m3e-form-field variant="filled"><label slot="label" for="inp">输入消息…</label><textarea id="inp" rows="1"></textarea></m3e-form-field>
+    <m3e-textarea-autosize for="inp" min-rows="1" max-rows="5"></m3e-textarea-autosize>
+    <m3e-button variant="text" id="btnStop" style="display:none"><m3e-icon slot="icon" name="stop"></m3e-icon>停止</m3e-button>
+    <m3e-fab id="btnSend" aria-label="发送"><m3e-icon name="send"></m3e-icon></m3e-fab>
+  </div>
+</div>
+
+<aside id="settings" slot="end" style="width:330px">
+    <h3>推理设置</h3>
+    <div class="setrow">
+      <label class="lab"><span>运行后端</span><span id="backendVal">自动（优先 WebGPU）</span></label>
+      <m3e-button-group id="backendSeg" variant="connected" size="extra-small">
+        <m3e-button variant="tonal" size="extra-small" toggle selected data-mode="auto">自动</m3e-button>
+        <m3e-button variant="tonal" size="extra-small" toggle data-mode="gpu">WebGPU</m3e-button>
+        <m3e-button variant="tonal" size="extra-small" toggle data-mode="wasm">WASM</m3e-button>
+      </m3e-button-group>
+      <div style="font-size:12px;opacity:.7;margin-top:4px">切换后端将在下次发送时生效（会重新加载）。</div>
+    </div>
+    <div class="switchrow"><m3e-switch id="swGreedy" checked></m3e-switch><span>贪心解码（温度=0，复现原版 chat.py 默认）</span></div>
+    <div class="setrow"><label class="lab"><span>温度 Temperature</span><span id="vTemp">0.70</span></label>
+      <m3e-slider id="slTemp" min="0" max="1.5" step="0.05" labelled><m3e-slider-thumb value="0.7" aria-label="温度"></m3e-slider-thumb></m3e-slider></div>
+    <div class="setrow"><label class="lab"><span>Top-P（采样核）</span><span id="vTopP">0.90</span></label>
+      <m3e-slider id="slTopP" min="0.1" max="1" step="0.05" labelled><m3e-slider-thumb value="0.9" aria-label="Top-P"></m3e-slider-thumb></m3e-slider></div>
+    <div class="setrow"><label class="lab"><span>重复惩罚 Repetition Penalty</span><span id="vRep">1.08</span></label>
+      <m3e-slider id="slRep" min="1" max="1.5" step="0.01" labelled><m3e-slider-thumb value="1.08" aria-label="重复惩罚"></m3e-slider-thumb></m3e-slider></div>
+    <div class="setrow"><label class="lab"><span>最大生成 Token</span><span id="vMax">160</span></label>
+      <m3e-slider id="slMax" min="16" max="512" step="16" labelled><m3e-slider-thumb value="160" aria-label="最大生成"></m3e-slider-thumb></m3e-slider></div>
+    <div class="switchrow"><m3e-switch id="swCtx"></m3e-switch><span>附带资料（RAG 上下文，拼为首轮 &lt;user&gt; 段）</span></div>
+    <div id="ctxWrap" style="display:none">
+      <m3e-form-field variant="filled" id="ctxField"><label slot="label" for="ctx">资料文本</label><textarea id="ctx" rows="3"></textarea></m3e-form-field>
+      <m3e-textarea-autosize for="ctx" min-rows="2" max-rows="6"></m3e-textarea-autosize>
+    </div>
+    <m3e-divider></m3e-divider>
+    <div style="font-size:12px;line-height:1.7;opacity:.75;margin-top:8px">
+      上下文上限 1088 token；采样固定 Top-K=50、禁止重复 4-gram（与原版 generate 一致，重复惩罚仅作用于新生成 token）。
+      <m3e-button variant="text" id="btnNew2"><m3e-icon slot="icon" name="restart_alt"></m3e-icon>清空对话</m3e-button>
+    </div>
+</aside>
+</m3e-drawer-container>
+<m3e-dialog id="aboutDlg" dismissible>
+  <span slot="header">关于迷你沅沅</span>
+  <div style="line-height:1.8;font-size:14px">
+    <p>模型：MiniYuanYuan 30M MoE（30.34M 参数，12 层，d=384，GQA 注意力 + BiCrossGate FFN + MoE 专家，词表 8302，上下文上限 1088 token）。</p>
+    <p>来源：<a href="https://github.com/deng-cn/MiniYuanYuan" target="_blank" rel="noopener">github.com/deng-cn/MiniYuanYuan</a> 仓库权重（m12l_d384_moe_ep3_fp16.pt），经 int4 量化后打包为独立权重文件 weights.bin，随页面加载时解压运行；支持 WebGPU / WASM 双推理后端。</p>
+    <p>许可证：模型权重 CC BY-NC 4.0（原仓库）。</p>
+  </div>
+  <div slot="actions" style="display:flex;justify-content:flex-end;width:100%"><m3e-button variant="tonal" id="btnAboutClose">关闭</m3e-button></div>
+</m3e-dialog>
+</m3e-theme>
+
+<div id="loading"><m3e-circular-progress-indicator indeterminate></m3e-circular-progress-indicator><div class="msg" id="loadMsg">正在加载模型权重…</div></div>
+<m3e-snackbar id="snack" dismissible></m3e-snackbar>
+
+<script src="./app.js"></script>
+</body>
+</html>

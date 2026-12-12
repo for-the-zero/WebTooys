@@ -420,6 +420,20 @@ var links = [
             device: "both"
         }
     },
+    {
+        name: "迷你沅沅",
+        icon: "smart_toy--outlined",
+        desc: "30M 小模型 MiniYuanYuan 纯前端版，WebGPU/WASM 双后端，权重内嵌",
+        url: "./vibe/webyuan/index.html",
+        github: "https://github.com/deng-cn/MiniYuanYuan",
+        slot: {
+            time: 31,
+            recommend: 600,
+            lang: "zh",
+            ai: "based",
+            device: "both"
+        }
+    },
 ];
 
 const cate_order = {
