@@ -2,10 +2,32 @@
 const $=id=>document.getElementById(id);
 const D=384,LAYERS=12,VOC=8302,MAXPOS=1088,HD=32,KVH=2;
 function snack(msg){ try{ const s=$('snack'); if(window.M3eSnackbar) M3eSnackbar.open(msg); else { s.textContent=msg; s.setAttribute('open',''); setTimeout(()=>s.removeAttribute('open'),3500);} }catch(e){} }
-async function decompressBlob(){
-  const resp=await fetch('./weights.bin');
-  if(!resp.ok) throw new Error('weights.bin 加载失败 '+resp.status);
-  const comp=new Uint8Array(await resp.arrayBuffer());
+async function fetchRobust(url,onprog){
+  // chunked Range download with per-chunk retry: a single 14MB fetch dies ('Failed to fetch') on any mid-transfer reset
+  const CH=4*1024*1024, parts=[];
+  let got=0, whole=false;
+  for(let off=0;;off=got){
+    let buf=null;
+    for(let n=0;n<4&&!buf;n++){
+      try{
+        const r=await fetch(url,{headers:{Range:'bytes='+off+'-'+(off+CH-1)}});
+        if(r.status===200){ if(off>0) throw new Error(url+' 服务器拒绝续传'); buf=new Uint8Array(await r.arrayBuffer()); whole=true; break; }
+        if(r.status!==206) throw new Error(url+' 加载失败 HTTP '+r.status);
+        const b=new Uint8Array(await r.arrayBuffer());
+        if(b.length) buf=b;
+      }catch(e){ if(n===3) throw e; await new Promise(s=>setTimeout(s,500*(n+1))); }
+    }
+    parts.push(buf); got+=buf.length;
+    onprog&&onprog('正在下载 '+url.slice(2)+'… '+(got/1048576).toFixed(1)+' MB');
+    if(whole||buf.length<CH) break;
+  }
+  const out=new Uint8Array(got); let p=0;
+  for(const b of parts){ out.set(b,p); p+=b.length; }
+  return out;
+}
+async function decompressBlob(onprog){
+  const comp=await fetchRobust('./weights.bin',onprog);
+  onprog&&onprog('正在解压模型权重…');
   const ds=new DecompressionStream('deflate');
   const buf=await new Response(new Blob([comp]).stream().pipeThrough(ds)).arrayBuffer();
   return new Uint8Array(buf);
@@ -436,9 +458,7 @@ class GpuBackend{
 class WasmBackend{
   async init(blobBytes,onprog){
     onprog&&onprog('正在加载 WASM 推理引擎…');
-    const wresp=await fetch('./engine.wasm');
-    if(!wresp.ok) throw new Error('engine.wasm 加载失败 '+wresp.status);
-    const bytes=new Uint8Array(await wresp.arrayBuffer());
+    const bytes=await fetchRobust('./engine.wasm');
     this.inst=await WebAssembly.instantiate(bytes,{env:{}}).catch(async e=>{
       // stub missing imports with no-ops if engine referenced any
       return WebAssembly.instantiate(bytes,{env:new Proxy({},{get:()=>(()=>0)})});
@@ -545,7 +565,7 @@ async function send(){
 async function boot(){
   try{
     $('loadMsg').textContent='正在下载并解压模型权重（int4，约 14MB）…';
-    blob=await decompressBlob();
+    blob=await decompressBlob(m=>$('loadMsg').textContent=m);
     const dv=new DataView(blob.buffer,blob.byteOffset,blob.byteLength);
     const hlen=dv.getUint32(4,true); dataStart=8+hlen;
     header=JSON.parse(new TextDecoder().decode(blob.subarray(8,8+hlen)));
@@ -556,7 +576,7 @@ async function boot(){
     snack('模型加载完成（'+(backendKind==='gpu'?'WebGPU':'WASM')+'）');
   }catch(e){
     console.error(e);
-    $('loadMsg').innerHTML='加载失败：'+e.message+'<br>请确认已联网（UI 组件 CDN）且浏览器支持 WebGPU/WASM。';
+    $('loadMsg').innerHTML='加载失败：'+e.message+'<br>请检查网络后刷新重试（权重 weights.bin 约 14MB，UI 组件走 CDN）。';
   }
 }
 /* UI wiring */

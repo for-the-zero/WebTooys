@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Github Directory Downloader</title>
+    <link rel="stylesheet" href="./index.css" />
+
+    <link rel="stylesheet" href="https://fonts.font.im/css2?family=Google+Sans&display=swap">
+    <link rel="stylesheet" href="https://fonts.font.im/css2?family=Noto+Sans&display=swap">
+    <link href="https://fonts.font.im/icon?family=Material+Symbols" rel="stylesheet">
+    <link href="https://fonts.font.im/icon?family=Material+Symbols+Outlined" rel="stylesheet">
+    <!-- SEO -->
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="8a96c320-b541-482f-acd4-6fc1b3ec22dc"></script>
+    <meta name="description" content="Github Directory Downloader with Modern Browser API, free and no login required / Github文件夹目录下载器，使用了现代浏览器API，免费免登录">
+    <meta name="keywords" content="github, directory, downloader, free">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://t.ftz.is-a.dev/proj/gdd/index.html">
+    <meta property="og:title" content="Github Directory Downloader">
+    <meta property="og:description" content="Github Directory Downloader with Modern Browser API, free and no login required / Github文件夹目录下载器，使用了现代浏览器API，免费免登录">
+    <link rel="canonical" href="https://t.ftz.is-a.dev/proj/gdd/index.html">
+    <script type="module" async defer src="../../wtball.js"></script>
+</head>
+<body>
+    <m3e-theme color="#1A7F37">
+
+        <div class="hero">
+            <m3e-heading variant="display" size="small">
+                <span data-lang="zh">Github文件夹目录下载器</span>
+                <span data-lang="en">Github Directory Downloader</span>
+            </m3e-heading>
+            <div class="input-bar">
+                <m3e-search-bar clearable>
+                    <input slot="input" placeholder="https://github.com/..." />
+                </m3e-search-bar>
+                <div style="display: flex; flex-direction: row; justify-content: space-around; width: 100%; gap: 3px;">
+                    <m3e-icon-button variant="text">
+                        <m3e-icon name="translate"></m3e-icon>
+                    </m3e-icon-button>
+                    <m3e-button variant="elevated">
+                        <m3e-icon name="manage_search" slot="icon"></m3e-icon>
+                        <span data-lang="zh">获取目录列表</span>
+                        <span data-lang="en">Get Directory List</span>
+                    </m3e-button>
+                    <m3e-icon-button variant="text">
+                        <m3e-icon name="settings"></m3e-icon>
+                    </m3e-icon-button>
+                </div>
+                <m3e-button variant="filled" style="width: 100%;" disabled>
+                    <m3e-icon name="download" slot="icon"></m3e-icon>
+                    <span data-lang="zh">下载</span>
+                    <span data-lang="en">Download</span>
+                </m3e-button>
+            </div>
+        </div>
+
+        <div class="progress">
+            <m3e-linear-progress-indicator variant="wavy" value="25"></m3e-linear-progress-indicator>
+            <div style="display: flex; flex-direction: row; justify-content: space-between; width: 100%;">
+                <p>1 / 10</p> <!-- 文件数 -->
+                <p>100 KiB / 100 MiB</p>
+                <p>100 KiB/s</p>
+            </div>
+        </div>
+        
+        <m3e-action-list multi>
+            <!-- <m3e-expandable-list-item open>
+                <m3e-checkbox indeterminate slot="leading"></m3e-checkbox>
+                Folder
+                <div slot="items" style="padding-left: 1rem;">
+                    <m3e-list-action>
+                        <m3e-checkbox checked slot="leading"></m3e-checkbox>
+                        <span slot="overline">50 MiB</span>
+                        a.bin
+                        <m3e-circular-progress-indicator variant="wavy" value="25" slot="trailing"></m3e-circular-progress-indicator> </!-- 下载进度 --/>
+                    </m3e-list-action>
+                    <m3e-expandable-list-item>
+                        <m3e-checkbox checked slot="leading"></m3e-checkbox>
+                        Folder
+                        <div slot="items" style="padding-left: 1rem;">
+                            <m3e-list-action>
+                                <m3e-checkbox checked slot="leading"></m3e-checkbox>
+                                <span slot="overline">50 MiB</span>
+                                b.txt
+                                <m3e-circular-progress-indicator variant="wavy" value="25" slot="trailing"></m3e-circular-progress-indicator>
+                            </m3e-list-action>
+                        </div>
+                    </m3e-expandable-list-item>
+                </div>
+            </m3e-expandable-list-item> -->
+        </m3e-action-list>
+        
+        <m3e-bottom-sheet modal handle detents="fit half full" hideable>
+            <m3e-heading slot="header" variant="title" size="large">
+                <span data-lang="zh">设置</span>
+                <span data-lang="en">Settings</span>
+            </m3e-heading>
+            <div class="set-content">
+                <m3e-callout>
+                    <m3e-icon slot="icon" name="info"></m3e-icon>
+                    <span slot="label">
+                        <span data-lang="zh">提示</span>
+                        <span data-lang="en">Tips</span>
+                    </span>
+                    <p data-lang="zh">
+                        该网站使用较新的浏览器API以实现更好得下载体验，不少浏览器可能不支持，为此可以选择<a href="https://download-directory.github.io/" target="_blank">这个替代品</a>
+                    </p>
+                    <p data-lang="en">
+                        This website uses newer browser APIs to provide a better download experience, some browsers may not support it, so you can use <a href="https://download-directory.github.io/" target="_blank">this alternative</a>
+                    </p>
+                </m3e-callout>
+                <m3e-heading variant="title" size="small">
+                    <span data-lang="zh">内容来源</span>
+                    <span data-lang="en">Content Source</span>
+                </m3e-heading>
+                <m3e-button-group variant="connected" style="width: 100%;">
+                    <m3e-button variant="tonal" toggle selected>GH Content</m3e-button>
+                    <m3e-button variant="tonal" toggle>JSDeliver</m3e-button>
+                </m3e-button-group>
+                <m3e-form-field variant="outlined" hide-subscript="never">
+                    <!-- 仅在选择了Github时显示 -->
+                    <label slot="label" for="ghpit">Github PIT</label>
+                    <input id="ghpit" type="password" />
+                    <span slot="hint">
+                        <span data-lang="zh">填写后可绕过速率限制</span>
+                        <span data-lang="en">Fill in to bypass rate limit</span>
+                    </span>
+                </m3e-form-field>
+                <m3e-heading variant="title" size="small">
+                    <span data-lang="zh">请求URL（默认为官方地址，修改可从镜像站下载）</span>
+                    <span data-lang="en">Request URL (default is official address, modify to download from mirror)</span>
+                </m3e-heading>
+                <m3e-form-field variant="outlined" hide-subscript="always">
+                    <!-- 仅在选择了Github时显示 -->
+                    <!-- 用于镜像加速，不一定必须是域名，反正路径在后面拼接上去 -->
+                    <label slot="label" for="ghurl">Github URL</label>
+                    <input id="ghurl" />
+                </m3e-form-field>
+                <m3e-form-field variant="outlined" hide-subscript="always">
+                    <!-- 仅在选择了JSDeliver时显示 -->
+                    <!-- 用于镜像加速，不一定必须是域名，反正路径在后面拼接上去 -->
+                    <label slot="label" for="jsdurl">JSDeliver URL</label>
+                    <input id="jsdurl" />
+                </m3e-form-field>
+                <m3e-heading variant="title" size="small">
+                    <span data-lang="zh">多线程并行下载文件最多片段数</span>
+                    <span data-lang="en">Maximum number of segments to download in parallel</span>
+                </m3e-heading>
+                <m3e-slider min="1" max="64" step="1" discrete labelled>
+                    <m3e-slider-thumb value="1"></m3e-slider-thumb>
+                </m3e-slider>
+                <m3e-heading variant="title" size="small">
+                    <span data-lang="zh">最多同时下载文件数</span>
+                    <span data-lang="en">Maximum number of files to download simultaneously</span>
+                </m3e-heading>
+                <m3e-slider min="1" max="10" step="1" discrete labelled>
+                    <m3e-slider-thumb value="1"></m3e-slider-thumb>
+                </m3e-slider>
+                <m3e-button variant="filled" style="width: 100%;">
+                    <m3e-icon name="save" slot="icon"></m3e-icon>
+                    <span data-lang="zh">保存</span>
+                    <span data-lang="en">Save</span>
+                </m3e-button>
+            </div>
+        </m3e-bottom-sheet>
+
+        <m3e-dialog dismissible open>
+            <span slot="header">
+                <span data-lang="zh">你的浏览器可能不支持这个网站</span>
+                <span data-lang="en">Your browser may not support this website</span>
+            </span>
+            <!-- VIBE: 你帮我写，里面用到的比较新的API，有前往MDN和icanuse的链接，最后附上download-directory.github.io -->
+            <p data-lang="zh"></p>
+            <p data-lang="en"></p>
+        </m3e-dialog>
+
+    </m3e-theme>
+
+    <script type="module" src="https://cdn.jsdmirror.com/npm/@m3e/web/dist/all.min.js"></script>
+    <script src="https://cdn.jsdmirror.com/npm/jquery"></script>
+    <script src="./enfi.js"></script>
+    <script src="./index.js"></script>
+</body>
+</html>

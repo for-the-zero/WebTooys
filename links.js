@@ -428,7 +428,7 @@ var links = [
         github: "https://github.com/deng-cn/MiniYuanYuan",
         slot: {
             time: 31,
-            recommend: 600,
+            recommend: 570,
             lang: "zh",
             ai: "based",
             device: "both"

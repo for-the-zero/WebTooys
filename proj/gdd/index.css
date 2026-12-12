@@ -1,0 +1,64 @@
+body, m3e-theme{
+    font-family: 'Google Sans','Noto Sans SC';
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    gap: 50px;
+}
+
+a,a:visited {color: var(--md-sys-color-primary);text-decoration: underline;text-underline-offset: 3px;}
+a:hover {color: var(--md-sys-color-terrotiary);text-decoration-thickness: 2px;}
+a:active {color: var(--md-sys-color-primary-container);}
+a:focus-visible {outline: 2px solid var(--md-sys-color-secondary);outline-offset: 3px;border-radius: 2px;}
+
+.hero{
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    text-align: center;
+}
+.input-bar{
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 5px;
+    width: 60vw;
+}
+.progress{
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    gap: 5px;
+    width: 50vw;
+}
+m3e-action-list{
+    width: 65vw;
+}
+@media screen and (max-width: 550px) {
+    .input-bar, .progress, m3e-action-list{
+        width: 95%;
+    }
+}
+.input-bar > m3e-search-bar{
+    width: 100%;
+}
+.progress > m3e-linear-progress-indicator{
+    width: 100%;
+}
+
+.set-content{
+    margin: 10px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 15px;
+}
+.set-content m3e-form-field{
+    width: 100%;
+}
