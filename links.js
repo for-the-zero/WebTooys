@@ -112,20 +112,6 @@ var links = [
         }
     },
     {
-        name: "Taple",
-        icon: "table_chart--outlined",
-        desc: "A pretty simple table app based on canvas",
-        url: "./proj/taple/index.html",
-        github: "https://github.com/for-the-zero/Taple",
-        slot: {
-            time: 9,
-            recommend: 980,
-            lang: "en",
-            ai: "enhance",
-            device: "both"
-        }
-    },
-    {
         name: "文本展示",
         icon: "smart_screen--outlined",
         desc: "将文本展示在屏幕上",
@@ -445,6 +431,20 @@ var links = [
             recommend: 940,
             lang: "bith",
             ai: "no",
+            device: "both"
+        }
+    },
+    {
+        name: "Taple2",
+        icon: "table_chart--outlined",
+        desc: "A pretty simple table app based on canvas",
+        url: "./vibe/taple2/index.html",
+        github: "https://github.com/for-the-zero/Taple",
+        slot: {
+            time: 33,
+            recommend: 980,
+            lang: "en",
+            ai: "enhance",
             device: "both"
         }
     },

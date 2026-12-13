@@ -11,6 +11,7 @@ const ele_add_right = $('.add-bar button#add-right');
 
 const ele_menu_btn = $('.controls-bar button#menu-btn');
 const ele_menu = $('.menu');
+const ele_gonewversion = $('.as-list #go-new-version');
 const ele_saveimg = $('.as-list #save-img');
 const ele_savejson = $('.as-list #save-json');
 const ele_loadjson= $('.as-list #load-json');
@@ -126,6 +127,9 @@ ele_menu_btn.on('click',function(){
     }else{
         ele_menu.addClass('show');
     };
+});
+ele_gonewversion.on('click',function(){
+    window.open(window.location.origin + '/vibe/taple2/index.html', '_blank');
 });
 ele_saveimg.on('click',function(){
     let width = 20 + now_table.heads.rowh_height;
