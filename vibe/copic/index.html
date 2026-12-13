@@ -13,234 +13,479 @@
             box-sizing: border-box;
         }
 
+        :root {
+            --txt: #33415e;
+            --sub: #8b9bb8;
+            --line: rgba(255, 255, 255, 0.85);
+            --ok: #10b981;
+            --err: #f43f5e;
+            --info: #38bdf8;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background:
+                radial-gradient(60vmax 60vmax at 85% 110%, rgba(196, 181, 253, 0.18), transparent 60%),
+                radial-gradient(50vmax 50vmax at 10% -10%, rgba(125, 211, 252, 0.2), transparent 60%),
+                linear-gradient(180deg, #f5f8fd, #eaf0f9);
+            color: var(--txt);
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
+            flex-direction: column;
             overflow: hidden;
-            position: relative;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .hint {
-            position: absolute;
-            top: 80px;
-            text-align: center;
-            font-size: 1.1rem;
-            opacity: 0.9;
-            font-weight: 300;
-            letter-spacing: 2px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-        }
-
-        .breathing-container {
-            position: relative;
-            width: 180px;
-            height: 180px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .orb {
-            position: absolute;
-            border-radius: 50%;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.05));
-            backdrop-filter: blur(8px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .orb-1 {
-            width: 100px;
-            height: 100px;
-            animation: breathe 4s ease-in-out infinite;
-        }
-
-        .orb-2 {
-            width: 70px;
-            height: 70px;
-            top: -15px;
-            left: 15px;
-            animation: breathe 4s ease-in-out infinite 0.8s;
-        }
-
-        .orb-3 {
-            width: 50px;
-            height: 50px;
-            bottom: -8px;
-            right: 12px;
-            animation: breathe 4s ease-in-out infinite 1.6s;
-        }
-
-        .orb-4 {
-            width: 35px;
-            height: 35px;
-            top: 8px;
-            right: 8px;
-            animation: breathe 4s ease-in-out infinite 2.4s;
-        }
-
-        .orb-5 {
-            width: 25px;
-            height: 25px;
-            bottom: 15px;
-            left: 8px;
-            animation: breathe 4s ease-in-out infinite 3.2s;
-        }
-
-        @keyframes breathe {
-            0%, 100% {
-                transform: scale(1);
-                opacity: 0.8;
-            }
-            50% {
-                transform: scale(1.15);
-                opacity: 1;
-            }
-        }
-
-        .orb-icon {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            font-size: 2.5rem;
-            z-index: 10;
-            opacity: 0.9;
-            animation: breathe-icon 4s ease-in-out infinite;
-        }
-
-        @keyframes breathe-icon {
-            0%, 100% {
-                transform: translate(-50%, -50%) scale(1);
-                opacity: 0.9;
-            }
-            50% {
-                transform: translate(-50%, -50%) scale(1.15);
-                opacity: 1;
-            }
-        }
-
-        .breathing-container.pasting .orb {
-            animation: bounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-        }
-
-        @keyframes bounce {
-            0% {
-                transform: scale(1);
-            }
-            25% {
-                transform: scale(1.4) rotate(-8deg);
-            }
-            50% {
-                transform: scale(1.6) rotate(8deg);
-            }
-            75% {
-                transform: scale(1.2) rotate(-4deg);
-            }
-            100% {
-                transform: scale(1) rotate(0deg);
-            }
-        }
-
-        .breathing-container.fading-out {
-            animation: fadeOut 0.8s ease-out forwards;
-        }
-
-        @keyframes fadeOut {
-            0% {
-                opacity: 1;
-                transform: scale(1);
-            }
-            100% {
-                opacity: 0;
-                transform: scale(0.7);
-            }
-        }
-
-        .breathing-container.image-mode .orb {
-            background-size: cover;
-            background-position: center;
-            background-repeat: no-repeat;
-            border: 2px solid rgba(255, 255, 255, 0.4);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            background-clip: padding-box;
-        }
-
-        .breathing-container.image-mode .orb-icon {
-            display: none;
-        }
-
-        .status {
-            position: absolute;
-            bottom: 80px;
-            text-align: center;
-            font-size: 0.95rem;
-            opacity: 0;
-            transform: translateY(15px);
-            transition: all 0.3s ease;
-            font-weight: 400;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-        }
-
-        .status.show {
-            opacity: 0.9;
-            transform: translateY(0);
-        }
-
-        .glm-badge {
-            position: absolute;
-            top: 20px;
-            right: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: rgba(255, 255, 255, 0.9);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .background-particles {
+        .bg-bubbles {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
+            overflow: hidden;
             pointer-events: none;
-            z-index: -1;
+            z-index: 0;
         }
 
-        .particle {
+        .bg-bubble {
             position: absolute;
-            width: 3px;
-            height: 3px;
-            background: rgba(255, 255, 255, 0.4);
+            bottom: -110px;
             border-radius: 50%;
-            animation: float-particle 12s infinite ease-in-out;
+            background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.28) 42%, rgba(214, 228, 246, 0.18) 70%, rgba(190, 210, 240, 0.3));
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.5), 0 4px 18px rgba(148, 178, 216, 0.18);
+            animation: rise linear infinite;
+            opacity: 0;
         }
 
-        @keyframes float-particle {
-            0%, 100% {
+        .bg-bubble::before {
+            content: '';
+            position: absolute;
+            top: 18%;
+            left: 22%;
+            width: 26%;
+            height: 18%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+            filter: blur(1px);
+            transform: rotate(-25deg);
+        }
+
+        @keyframes rise {
+            0% {
                 transform: translateY(0) translateX(0);
                 opacity: 0;
             }
-            10% {
-                opacity: 0.6;
+            8% {
+                opacity: var(--o, 0.5);
             }
-            90% {
-                opacity: 0.6;
+            92% {
+                opacity: var(--o, 0.5);
             }
             100% {
-                transform: translateY(-100vh) translateX(30px);
+                transform: translateY(-115vh) translateX(var(--sway, 30px));
                 opacity: 0;
+            }
+        }
+
+        .topbar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            padding: 26px 32px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+
+        .logo {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 30%, #ffffff, rgba(186, 210, 240, 0.7));
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 8px rgba(148, 178, 216, 0.45);
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            font-weight: 400;
+            color: var(--sub);
+        }
+
+        .stage {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            padding: 24px;
+        }
+
+        .bubble-float {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            animation: float-main 5.5s ease-in-out infinite;
+        }
+
+        @keyframes float-main {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.015);
+            }
+        }
+
+        .bubble {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55) 45%, rgba(226, 236, 250, 0.4) 75%, rgba(205, 222, 245, 0.5));
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 60px rgba(148, 178, 216, 0.35), inset 0 0 30px rgba(255, 255, 255, 0.65), inset 0 -14px 28px rgba(173, 196, 230, 0.25);
+            backdrop-filter: blur(6px);
+            cursor: pointer;
+            overflow: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .bubble::before {
+            content: '';
+            position: absolute;
+            top: 13%;
+            left: 17%;
+            width: 34%;
+            height: 19%;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.95);
+            filter: blur(3px);
+            transform: rotate(-28deg);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .bubble:hover {
+            transform: scale(1.035);
+            box-shadow: 0 30px 70px rgba(148, 178, 216, 0.45), inset 0 0 30px rgba(255, 255, 255, 0.7), inset 0 -14px 28px rgba(173, 196, 230, 0.25);
+        }
+
+        .bubble:focus-visible {
+            box-shadow: 0 0 0 4px rgba(56, 132, 255, 0.25), 0 24px 60px rgba(148, 178, 216, 0.35);
+        }
+
+        .bubble:active {
+            transform: scale(0.97);
+        }
+
+        .stage.has-image .bubble {
+            animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 24px 60px rgba(16, 185, 129, 0.22), inset 0 0 30px rgba(255, 255, 255, 0.5);
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.96);
+            }
+            60% {
+                transform: scale(1.04);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .view {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .idle svg {
+            color: #6f87ad;
+        }
+
+        .idle-text {
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: #4a5b7d;
+            letter-spacing: 1px;
+        }
+
+        .stage.working .idle svg {
+            animation: pulse 0.8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+        }
+
+        .preview {
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+            background: conic-gradient(#eef2f8 25%, #e2e8f2 0 50%, #eef2f8 0 75%, #e2e8f2 0) 0 0 / 18px 18px;
+        }
+
+        .preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .stage.has-image .idle {
+            opacity: 0;
+            transform: scale(0.92);
+        }
+
+        .stage.has-image .preview {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .sat {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.4) 50%, rgba(205, 222, 245, 0.45));
+            border: 1px solid var(--line);
+            box-shadow: 0 8px 22px rgba(148, 178, 216, 0.3), inset 0 0 10px rgba(255, 255, 255, 0.6);
+            animation: sat-float 6s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .sat-1 {
+            width: 46px;
+            height: 46px;
+            top: -8px;
+            right: -4px;
+            animation-delay: -1.5s;
+        }
+
+        .sat-2 {
+            width: 26px;
+            height: 26px;
+            bottom: 14px;
+            left: -12px;
+            animation-delay: -3s;
+        }
+
+        @keyframes sat-float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-8px);
+            }
+        }
+
+        .stage.has-image .sat {
+            background-size: cover;
+            background-position: center;
+        }
+
+        .check {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--ok);
+            color: #ffffff;
+            display: grid;
+            place-items: center;
+            font-size: 0.95rem;
+            font-weight: 800;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+            transform: scale(0);
+            transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55) 0.1s;
+            z-index: 4;
+        }
+
+        .stage.has-image .check {
+            transform: scale(1);
+        }
+
+        .caption {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            height: 44px;
+        }
+
+        .hint, .file-meta {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.3s ease;
+        }
+
+        .hint-text {
+            font-size: 0.86rem;
+            color: var(--sub);
+            margin-left: 4px;
+        }
+
+        .plus {
+            color: var(--sub);
+            font-size: 0.85rem;
+        }
+
+        kbd {
+            font: 600 0.82rem/1 ui-monospace, 'SF Mono', Consolas, monospace;
+            padding: 7px 11px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #dbe4f0;
+            border-bottom-width: 2.5px;
+            color: #5a6b8c;
+            box-shadow: 0 2px 6px rgba(148, 178, 216, 0.2);
+            transition: all 0.15s ease;
+        }
+
+        .stage.key-hint kbd {
+            background: #eaf1ff;
+            border-color: #b9cdf0;
+            border-bottom-width: 1px;
+            transform: translateY(1.5px);
+        }
+
+        .file-meta {
+            opacity: 0;
+            font-size: 0.8rem;
+            color: #64748b;
+            font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .stage.has-image .hint {
+            opacity: 0;
+        }
+
+        .stage.has-image .file-meta {
+            opacity: 1;
+        }
+
+        .foot {
+            position: relative;
+            z-index: 1;
+            padding: 20px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: #9aa8c2;
+            letter-spacing: 0.3px;
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 36px;
+            transform: translate(-50%, 16px);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 88vw;
+            padding: 10px 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #e3eaf5;
+            box-shadow: 0 10px 30px rgba(148, 178, 216, 0.35);
+            backdrop-filter: blur(8px);
+            font-size: 0.86rem;
+            color: var(--txt);
+            white-space: nowrap;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 50;
+        }
+
+        .toast::before {
+            content: '';
+            flex: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--info);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .toast.ok::before {
+            background: var(--ok);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+        }
+
+        .toast.err::before {
+            background: var(--err);
+            box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                padding: 18px 20px;
+            }
+            .brand-sub {
+                display: none;
+            }
+            .bubble-float {
+                width: 210px;
+                height: 210px;
+            }
+            .stage {
+                gap: 24px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .bubble-float {
+                width: 180px;
+                height: 180px;
+            }
+            .stage {
+                gap: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
             }
         }
     </style>
@@ -255,167 +500,257 @@
     <script type="module" async defer src="../../wtball.js"></script>
 </head>
 <body>
-    <div class="background-particles"></div>
-    
-    <div class="hint">按 Ctrl + V 粘贴图片</div>
-    
-    <div class="breathing-container" id="breathingContainer">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
-        <div class="orb orb-4"></div>
-        <div class="orb orb-5"></div>
-        <div class="orb-icon">📋</div>
-    </div>
-    
-    <div class="status" id="status"></div>
-    
-    <div class="glm-badge">由GLM-4.6制作</div>
+    <div class="bg-bubbles" id="bgBubbles" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <h1 class="brand">
+            <span class="logo" aria-hidden="true"></span>
+            ClipSave
+            <span class="brand-sub">剪贴板图片粘贴下载器</span>
+        </h1>
+    </header>
+
+    <main class="stage" id="stage">
+        <div class="bubble-float">
+            <div class="bubble" id="dropzone" role="button" tabindex="0" aria-label="点击读取剪贴板图片，或按 Ctrl+V 粘贴">
+                <div class="view idle">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="5" y="4" width="14" height="17" rx="2.5"/>
+                        <rect x="9" y="2.5" width="6" height="3.5" rx="1.2"/>
+                        <path d="M12 10v6"/>
+                        <path d="m9.5 13.5 2.5 2.5 2.5-2.5"/>
+                    </svg>
+                    <span class="idle-text">点击读取剪贴板</span>
+                </div>
+                <div class="view preview">
+                    <img id="previewImg" alt="剪贴板图片预览">
+                </div>
+            </div>
+            <div class="sat sat-1" aria-hidden="true"></div>
+            <div class="sat sat-2" aria-hidden="true"></div>
+            <div class="check" aria-hidden="true">✓</div>
+        </div>
+        <div class="caption">
+            <div class="hint" aria-hidden="true">
+                <kbd id="kbdMain">Ctrl</kbd>
+                <span class="plus">+</span>
+                <kbd>V</kbd>
+                <span class="hint-text">粘贴，或点击气泡</span>
+            </div>
+            <p class="file-meta" id="fileMeta"></p>
+        </div>
+    </main>
+
+    <footer class="foot">纯浏览器本地处理 · 图片不会上传 · 自动保存为 PNG</footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
-        // 创建背景粒子效果
-        function createBackgroundParticles() {
-            const container = document.querySelector('.background-particles');
-            for (let i = 0; i < 30; i++) {
-                const particle = document.createElement('div');
-                particle.className = 'particle';
-                particle.style.left = Math.random() * 100 + '%';
-                particle.style.animationDelay = Math.random() * 12 + 's';
-                particle.style.animationDuration = (Math.random() * 6 + 12) + 's';
-                container.appendChild(particle);
-            }
-        }
+        (function () {
+            'use strict';
 
-        // 显示状态消息
-        function showStatus(message) {
-            const status = document.getElementById('status');
-            status.textContent = message;
-            status.classList.add('show');
-            
-            setTimeout(() => {
-                status.classList.remove('show');
-            }, 2500);
-        }
+            const stage = document.getElementById('stage');
+            const dz = document.getElementById('dropzone');
+            const previewImg = document.getElementById('previewImg');
+            const fileMeta = document.getElementById('fileMeta');
+            const toast = document.getElementById('toast');
+            const kbdMain = document.getElementById('kbdMain');
+            const sats = document.querySelectorAll('.sat');
 
-        // 重置圆球状态
-        function resetBreathingContainer() {
-            const container = document.getElementById('breathingContainer');
-            container.classList.remove('pasting', 'image-mode', 'fading-out');
-            
-            const orbs = container.querySelectorAll('.orb');
-            orbs.forEach(orb => {
-                orb.style.backgroundImage = '';
-            });
-        }
+            const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+            const pasteKey = isMac ? '⌘ + V' : 'Ctrl + V';
+            let previewUrl = null;
+            let resetTimer = null;
+            let toastTimer = null;
+            let reading = false;
 
-        // 处理剪贴板粘贴事件
-        function handlePaste(e) {
-            e.preventDefault();
-            
-            const items = e.clipboardData.items;
-            let foundImage = false;
-            
-            for (let i = 0; i < items.length; i++) {
-                if (items[i].type.indexOf('image') !== -1) {
-                    foundImage = true;
-                    const blob = items[i].getAsFile();
-                    
-                    // 创建对象URL
-                    const imageUrl = URL.createObjectURL(blob);
-                    
-                    // 获取呼吸容器
-                    const container = document.getElementById('breathingContainer');
-                    const orbs = container.querySelectorAll('.orb');
-                    
-                    // 添加粘贴动画
-                    container.classList.add('pasting');
-                    
-                    // 设置圆球为图片
-                    setTimeout(() => {
-                        orbs.forEach(orb => {
-                            orb.style.backgroundImage = `url(${imageUrl})`;
-                            orb.style.backgroundSize = 'cover';
-                            orb.style.backgroundPosition = 'center';
+            if (isMac) {
+                kbdMain.textContent = '⌘';
+            };
+
+            function createBubbles() {
+                const wrap = document.getElementById('bgBubbles');
+                for (let i = 0; i < 14; i++) {
+                    const b = document.createElement('div');
+                    b.className = 'bg-bubble';
+                    const size = 14 + Math.random() * 66;
+                    const dur = 16 + Math.random() * 14;
+                    b.style.width = size + 'px';
+                    b.style.height = size + 'px';
+                    b.style.left = (Math.random() * 100) + '%';
+                    b.style.animationDuration = dur + 's';
+                    b.style.animationDelay = (-Math.random() * dur) + 's';
+                    b.style.setProperty('--sway', ((Math.random() - 0.5) * 90) + 'px');
+                    b.style.setProperty('--o', (0.35 + Math.random() * 0.35).toFixed(2));
+                    wrap.appendChild(b);
+                };
+            };
+
+            function showToast(message, type) {
+                clearTimeout(toastTimer);
+                toast.textContent = message;
+                toast.className = 'toast show ' + (type || 'info');
+                toastTimer = setTimeout(function () {
+                    toast.classList.remove('show');
+                }, 2600);
+            };
+
+            function getFileName() {
+                const d = new Date();
+                const p = function (n) {
+                    return String(n).padStart(2, '0');
+                };
+                return 'image_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.png';
+            };
+
+            async function ensurePng(blob) {
+                if (blob.type === 'image/png') {
+                    return blob;
+                };
+                try {
+                    const bmp = await createImageBitmap(blob);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = bmp.width;
+                    canvas.height = bmp.height;
+                    canvas.getContext('2d').drawImage(bmp, 0, 0);
+                    bmp.close();
+                    const out = await new Promise(function (resolve) {
+                        canvas.toBlob(resolve, 'image/png');
+                    });
+                    return out || blob;
+                } catch (err) {
+                    return blob;
+                };
+            };
+
+            function download(blob, name) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = name;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () {
+                    URL.revokeObjectURL(url);
+                }, 1500);
+            };
+
+            function resetZone() {
+                clearTimeout(resetTimer);
+                stage.classList.remove('has-image', 'working');
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                };
+                previewImg.removeAttribute('src');
+                sats.forEach(function (s) {
+                    s.style.backgroundImage = '';
+                });
+            };
+
+            async function processImage(blob) {
+                clearTimeout(resetTimer);
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                };
+                stage.classList.add('working');
+                try {
+                    const png = await ensurePng(blob);
+                    const name = getFileName();
+                    previewUrl = URL.createObjectURL(png);
+                    previewImg.onload = function () {
+                        fileMeta.textContent = name + ' · ' + previewImg.naturalWidth + ' × ' + previewImg.naturalHeight;
+                    };
+                    previewImg.src = previewUrl;
+                    fileMeta.textContent = name;
+                    sats.forEach(function (s) {
+                        s.style.backgroundImage = 'url(' + previewUrl + ')';
+                    });
+                    stage.classList.remove('working');
+                    stage.classList.add('has-image');
+                    download(png, name);
+                    showToast('已保存 ' + name, 'ok');
+                    resetTimer = setTimeout(resetZone, 2400);
+                } catch (err) {
+                    stage.classList.remove('working');
+                    showToast('图片处理失败，请重试', 'err');
+                };
+            };
+
+            function handlePaste(e) {
+                const items = e.clipboardData && e.clipboardData.items;
+                if (!items) {
+                    return;
+                };
+                for (let i = 0; i < items.length; i++) {
+                    if (items[i].type && items[i].type.indexOf('image/') === 0) {
+                        const file = items[i].getAsFile();
+                        if (file) {
+                            e.preventDefault();
+                            processImage(file);
+                        };
+                        return;
+                    };
+                };
+                showToast('剪贴板中没有找到图片', 'err');
+            };
+
+            async function readByClick() {
+                if (reading) {
+                    return;
+                };
+                if (!navigator.clipboard || !navigator.clipboard.read) {
+                    showToast('此浏览器不支持点击读取，请按 ' + pasteKey, 'info');
+                    return;
+                };
+                reading = true;
+                stage.classList.add('working');
+                try {
+                    const items = await navigator.clipboard.read();
+                    let found = null;
+                    for (const item of items) {
+                        const type = item.types.find(function (t) {
+                            return t.indexOf('image/') === 0;
                         });
-                        container.classList.add('image-mode');
-                        container.classList.remove('pasting');
-                        
-                        // 立即下载图片
-                        downloadImage(blob, getFileName());
-                        
-                        // 淡出消失
-                        setTimeout(() => {
-                            container.classList.add('fading-out');
-                            
-                            // 重置状态
-                            setTimeout(() => {
-                                resetBreathingContainer();
-                            }, 800);
-                        }, 400);
-                    }, 600);
-                    
-                    showStatus('图片已下载');
-                    break;
-                }
-            }
-            
-            if (!foundImage) {
-                showStatus('剪贴板中没有找到图片');
-            }
-        }
+                        if (type) {
+                            found = await item.getType(type);
+                            break;
+                        };
+                    };
+                    stage.classList.remove('working');
+                    if (found) {
+                        processImage(found);
+                    } else {
+                        showToast('剪贴板中没有找到图片', 'err');
+                    };
+                } catch (err) {
+                    stage.classList.remove('working');
+                    showToast('无法读取剪贴板，请按 ' + pasteKey + ' 粘贴', 'err');
+                };
+                reading = false;
+            };
 
-        // 生成文件名
-        function getFileName() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const seconds = String(now.getSeconds()).padStart(2, '0');
-            
-            return `image_${year}${month}${day}_${hours}${minutes}${seconds}.png`;
-        }
-
-        // 下载图片
-        function downloadImage(blob, filename) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        // 初始化
-        document.addEventListener('DOMContentLoaded', function() {
-            createBackgroundParticles();
-            
-            // 监听粘贴事件
+            dz.addEventListener('click', readByClick);
+            dz.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    readByClick();
+                };
+            });
             document.addEventListener('paste', handlePaste);
-            
-            // 添加键盘提示动画
-            document.addEventListener('keydown', function(e) {
-                if (e.ctrlKey && e.key === 'v') {
-                    const container = document.getElementById('breathingContainer');
-                    container.classList.add('pasting');
-                    setTimeout(() => {
-                        container.classList.remove('pasting');
-                    }, 600);
-                }
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && (e.key === 'v' || e.key === 'V')) {
+                    stage.classList.add('key-hint');
+                    setTimeout(function () {
+                        stage.classList.remove('key-hint');
+                    }, 450);
+                };
             });
 
-            // 点击圆球也可以提示
-            const container = document.getElementById('breathingContainer');
-            container.addEventListener('click', function() {
-                container.classList.add('pasting');
-                setTimeout(() => {
-                    container.classList.remove('pasting');
-                }, 600);
-            });
-        });
+            createBubbles();
+        })();
     </script>
 </body>
 </html>

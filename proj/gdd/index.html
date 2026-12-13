@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Github Directory Downloader</title>
     <link rel="stylesheet" href="./index.css" />
+    <link rel="preconnect" href="https://cdn.jsdmirror.com" crossorigin>
 
     <link rel="stylesheet" href="https://fonts.font.im/css2?family=Google+Sans&display=swap">
     <link rel="stylesheet" href="https://fonts.font.im/css2?family=Noto+Sans&display=swap">
@@ -54,12 +55,12 @@
             </div>
         </div>
 
-        <div class="progress">
-            <m3e-linear-progress-indicator variant="wavy" value="25"></m3e-linear-progress-indicator>
+        <div class="progress" style="display: none;">
+            <m3e-linear-progress-indicator variant="wavy" value="0"></m3e-linear-progress-indicator>
             <div style="display: flex; flex-direction: row; justify-content: space-between; width: 100%;">
-                <p>1 / 10</p> <!-- 文件数 -->
-                <p>100 KiB / 100 MiB</p>
-                <p>100 KiB/s</p>
+                <p class="p-count">0 / 0</p> <!-- 文件数 -->
+                <p class="p-size">0 B / 0 B</p>
+                <p class="p-speed">0 B/s</p>
             </div>
         </div>
         
@@ -103,19 +104,19 @@
                         <span data-lang="en">Tips</span>
                     </span>
                     <p data-lang="zh">
-                        该网站使用较新的浏览器API以实现更好得下载体验，不少浏览器可能不支持，为此可以选择<a href="https://download-directory.github.io/" target="_blank">这个替代品</a>
+                        本网站使用较新的<a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank">File System Access API</a>（如<a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker" target="_blank">showDirectoryPicker</a>）直接将文件写入你所选的目录，并通过XMLHttpRequest分片下载，部分浏览器可能不支持，为此可以选择<a href="https://download-directory.github.io/" target="_blank">这个替代品</a>
                     </p>
                     <p data-lang="en">
-                        This website uses newer browser APIs to provide a better download experience, some browsers may not support it, so you can use <a href="https://download-directory.github.io/" target="_blank">this alternative</a>
+                        This website uses the newer <a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank">File System Access API</a> (e.g. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker" target="_blank">showDirectoryPicker</a>) to directly write files to the directory you selected and download them in chunks with XMLHttpRequest, some browsers may not support it, for this reason you can choose <a href="https://download-directory.github.io/" target="_blank">this alternative</a>
                     </p>
                 </m3e-callout>
                 <m3e-heading variant="title" size="small">
                     <span data-lang="zh">内容来源</span>
                     <span data-lang="en">Content Source</span>
                 </m3e-heading>
-                <m3e-button-group variant="connected" style="width: 100%;">
-                    <m3e-button variant="tonal" toggle selected>GH Content</m3e-button>
-                    <m3e-button variant="tonal" toggle>JSDeliver</m3e-button>
+                <m3e-button-group variant="connected" style="width: 100%;" id="src-group">
+                    <m3e-button variant="tonal" toggle selected data-src="github">GH Content</m3e-button>
+                    <m3e-button variant="tonal" toggle data-src="jsdeliver">JSDeliver</m3e-button>
                 </m3e-button-group>
                 <m3e-form-field variant="outlined" hide-subscript="never">
                     <!-- 仅在选择了Github时显示 -->
@@ -146,14 +147,14 @@
                     <span data-lang="zh">多线程并行下载文件最多片段数</span>
                     <span data-lang="en">Maximum number of segments to download in parallel</span>
                 </m3e-heading>
-                <m3e-slider min="1" max="64" step="1" discrete labelled>
+                <m3e-slider min="1" max="64" step="1" discrete labelled id="chunk-slider">
                     <m3e-slider-thumb value="1"></m3e-slider-thumb>
                 </m3e-slider>
                 <m3e-heading variant="title" size="small">
                     <span data-lang="zh">最多同时下载文件数</span>
                     <span data-lang="en">Maximum number of files to download simultaneously</span>
                 </m3e-heading>
-                <m3e-slider min="1" max="10" step="1" discrete labelled>
+                <m3e-slider min="1" max="10" step="1" discrete labelled id="file-slider">
                     <m3e-slider-thumb value="1"></m3e-slider-thumb>
                 </m3e-slider>
                 <m3e-button variant="filled" style="width: 100%;">
@@ -169,9 +170,12 @@
                 <span data-lang="zh">你的浏览器可能不支持这个网站</span>
                 <span data-lang="en">Your browser may not support this website</span>
             </span>
-            <!-- VIBE: 你帮我写，里面用到的比较新的API，有前往MDN和icanuse的链接，最后附上download-directory.github.io -->
-            <p data-lang="zh"></p>
-            <p data-lang="en"></p>
+            <p data-lang="zh">
+                本网站使用较新的<a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank">File System Access API</a>（如<a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker" target="_blank">showDirectoryPicker</a>）直接将文件写入你所选的目录，并通过 XMLHttpRequest 分片下载。你的浏览器可能不支持这些 API，可以查看<a href="https://caniuse.com/native-file-system" target="_blank">CanIUse 兼容性</a>，或使用<a href="https://download-directory.github.io/" target="_blank">这个替代品</a>；本站检测到缺少：<span class="compat-missing"></span>。
+            </p>
+            <p data-lang="en">
+                This website uses newer APIs — the <a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank">File System Access API</a> (e.g. <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/showDirectoryPicker" target="_blank">showDirectoryPicker</a>) to write files straight into a directory you pick, and XMLHttpRequest for chunked downloads. Your browser may not support these APIs; check <a href="https://caniuse.com/native-file-system" target="_blank">compatibility on CanIUse</a>, or use <a href="https://download-directory.github.io/" target="_blank">this alternative</a>; detected missing: <span class="compat-missing"></span>.
+            </p>
         </m3e-dialog>
 
     </m3e-theme>

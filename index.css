@@ -1,23 +1,18 @@
 body{
     font-family: 'Google Sans','Noto Sans SC';
     color: #201b12;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
     overflow-x: hidden;
-    margin: 8px;
+    margin: 0;
 }
 m3e-app-bar{
-    display: block;
     position: sticky;
     top: 0;
-    width: 100vw;
-    margin-left: -8px;
-    margin-right: -8px;
     z-index: 1000;
-    box-sizing: border-box;
-    flex-shrink: 0;
+}
+#domain-btn{
+    --m3e-button-label-text-font-size: 1.25rem;
+    --m3e-button-label-text-font-weight: 500;
+    --m3e-button-label-text-line-height: 1.75rem;
 }
 .menu-subh{
     font-size: 0.85rem;
@@ -76,19 +71,14 @@ m3e-expansion-panel m3e-card{
 .item-icon{
     font-size: 50px;
 }
-h1, p{
+p{
     margin-top: 7px;
     margin-bottom: 7px;
-}
-h1{
-    font-size: 1.75rem;
-}
-p{
     font-size: 0.95rem;
 }
 .main{
-    margin-left: 10px;
-    margin-right: 10px;
+    padding-left: 18px;
+    padding-right: 18px;
 }
 .main > p{
     padding-left: 10px;
@@ -111,7 +101,6 @@ m3e-loading-indicator{
     justify-content: center;
     margin-left: 15px;
     margin-right: 15px;
-    width: 100%;
     max-width: 100%;
     box-sizing: border-box;
 }

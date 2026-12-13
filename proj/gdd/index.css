@@ -62,3 +62,9 @@ m3e-action-list{
 .set-content m3e-form-field{
     width: 100%;
 }
+.set-content m3e-slider{
+    width: 100%;
+}
+.progress p{
+    margin: 0;
+}

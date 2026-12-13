@@ -425,12 +425,26 @@ var links = [
         icon: "smart_toy--outlined",
         desc: "30M 小模型 MiniYuanYuan 纯前端版，WebGPU/WASM 双后端，权重内嵌",
         url: "./vibe/webyuan/index.html",
-        github: "https://github.com/deng-cn/MiniYuanYuan",
+        github: null,
         slot: {
             time: 31,
             recommend: 570,
             lang: "zh",
             ai: "based",
+            device: "both"
+        }
+    },
+    {
+        name: "Github Dir Download",
+        icon: "folder_code",
+        desc: "Github Directory Downloader with File System Access API / Github文件夹目录下载器，使用了File System Access API",
+        url: "./proj/gdd/index.html",
+        github: null,
+        slot: {
+            time: 32,
+            recommend: 940,
+            lang: "bith",
+            ai: "no",
             device: "both"
         }
     },

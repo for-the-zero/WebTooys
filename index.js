@@ -47,7 +47,7 @@ e_menu.on('click',function(){
     };
 });
 //random
-e_rand.on('hover mouseenter touchstart mouseup',()=>{
+e_rand.on('hover mouseenter touchstart mouseup focus',()=>{
     e_rand.attr('href', links[Math.floor(Math.random() * links.length)].url);
 });
 
@@ -101,8 +101,8 @@ function show_tools(list, sort, cate) {
                 <m3e-card actionable href="${item.url}">
                     <div>
                         <m3e-icon name="${item.icon.replace('--outlined','')}" variant="outlined" class="item-icon"></m3e-icon>
-                        <h1>${item.name}</h1>
-                        <p>${item.desc}</p>
+                        <m3e-heading variant="title" size="large" level="2">${item.name}</m3e-heading>
+                        <m3e-heading variant="label" size="large">${item.desc}</m3e-heading>
                         ${item.github ? `<m3e-assist-chip href="${item.github}" target="_blank" variant="elevated"><m3e-icon slot="icon" name="code"></m3e-icon>Source</m3e-assist-chip>` : ''}
                     </div>
                 </m3e-card>`);
@@ -124,8 +124,8 @@ function show_tools(list, sort, cate) {
                         <m3e-card actionable href="${item.url}">
                             <div>
                                 <m3e-icon name="${item.icon.replace('--outlined','')}" variant="outlined" class="item-icon"></m3e-icon>
-                                <h1>${item.name}</h1>
-                                <p>${item.desc}</p>
+                                <m3e-heading variant="title" size="large" level="2">${item.name}</m3e-heading>
+                                <m3e-heading variant="label" size="large">${item.desc}</m3e-heading>
                                 ${item.github ? `<m3e-assist-chip href="${item.github}" target="_blank">Github</m3e-assist-chip>` : ''}
                             </div>
                         </m3e-card>`);

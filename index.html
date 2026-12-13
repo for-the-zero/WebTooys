@@ -17,7 +17,6 @@
     <link href="https://fonts.font.im/icon?family=Material+Symbols" rel="stylesheet">
     <link href="https://fonts.font.im/icon?family=Material+Symbols+Outlined" rel="stylesheet">
 
-    <link rel="stylesheet" href="index.css">
     <link rel="icon" type="image/x-icon" href="favicon.svg">
 
     <!-- SEO -->
@@ -33,29 +32,27 @@
 </head>
 <body>
     <m3e-theme color="#59ffee" motion="expressive">
-    <m3e-app-bar for="main">
-        <m3e-icon-button id="menu-btn" slot="leading">
+    <m3e-app-bar>
+        <m3e-icon-button id="menu-btn" slot="leading" variant="standard" aria-label="菜单">
             <m3e-icon name="menu"></m3e-icon>
         </m3e-icon-button>
 
-        <m3e-icon-button slot="title" id="domain-btn">
-            <m3e-menu-trigger for="domain-menu">
-                <m3e-icon name="arrow_drop_down"></m3e-icon>
-                <span style="font-size:1.25rem;font-weight:500;letter-spacing:0.5px;vertical-align:middle;">WebTooys Quicktools</span>
-            </m3e-menu-trigger>
-        </m3e-icon-button>
+        <m3e-button slot="title" id="domain-btn" variant="text">
+            <m3e-menu-trigger for="domain-menu">WebTooys Quicktools</m3e-menu-trigger>
+            <m3e-icon slot="trailing-icon" name="arrow_drop_down"></m3e-icon>
+        </m3e-button>
 
-        <m3e-icon-button id="rand-btn" slot="trailing" target="_blank">
+        <m3e-icon-button id="rand-btn" slot="trailing" variant="standard" aria-label="随机" target="_blank">
             <m3e-icon name="shuffle"></m3e-icon>
         </m3e-icon-button>
 
-        <m3e-icon-button id="feed-btn" slot="trailing">
+        <m3e-icon-button id="feed-btn" slot="trailing" variant="standard" aria-label="博客文章">
             <m3e-menu-trigger for="feed-menu">
                 <m3e-icon name="feed"></m3e-icon>
             </m3e-menu-trigger>
         </m3e-icon-button>
 
-        <m3e-icon-button id="github-btn" slot="trailing" href="https://github.com/for-the-zero/quicktools" target="_blank">
+        <m3e-icon-button id="github-btn" slot="trailing" variant="standard" aria-label="Github" href="https://github.com/for-the-zero/quicktools" target="_blank">
             <m3e-icon name="code"></m3e-icon>
         </m3e-icon-button>
     </m3e-app-bar>
