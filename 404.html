@@ -12,7 +12,9 @@
         <script>
             var path = window.location.pathname;
             if(path.includes('/quicktools/')){
-                path = path.replace('/quicktools/', '/');
+                path = path
+                    .replace(/\/quicktools\//gi, '/')
+                    .replace(/\/webtooys/gi, '');
             };
             const config = {
                 "title": "该去新的链接了",
