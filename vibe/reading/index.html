@@ -72,10 +72,24 @@
                         <button class="mode-btn" data-mode="rsvp">RSVP</button>
                     </div>
                 </div>
+                <div class="setting-row" id="bionic-row">
+                    <span class="setting-name">加粗</span>
+                    <div class="bionic-field">
+                        <label class="switch-item">
+                            <input type="checkbox" id="bionic-toggle" checked>
+                            <span class="switch" aria-hidden="true"></span>
+                            <span class="switch-text">Bionic 词首加粗</span>
+                        </label>
+                        <div class="strength-field">
+                            <input type="range" id="bionic-strength" min="0" max="100" step="5" value="45" aria-label="加粗强度">
+                            <span class="speed-readout">强度 <b id="bionic-strength-value">45</b></span>
+                        </div>
+                    </div>
+                </div>
                 <div class="setting-row">
                     <span class="setting-name">速度</span>
                     <div class="speed-field">
-                        <input type="range" id="speed-slider" min="60" max="10000" step="10" value="300">
+                        <input type="range" id="speed-slider" min="0" max="1000" step="1" value="239">
                         <span class="speed-readout"><b id="speed-value">300</b> 词/分</span>
                     </div>
                 </div>
@@ -90,13 +104,14 @@
             </section>
 
             <button id="start-btn" class="primary-btn">开始阅读</button>
-            <p class="setup-hint">阅读中：空格 暂停 / 继续 · ← → 步进 · ↑ ↓ 调速 · Esc 退出</p>
+            <p class="setup-hint">阅读中：空格 暂停 / 继续 · ← → 步进 · ↑ ↓ 调速 · B 加粗 · Esc 退出</p>
         </main>
 
         <main id="reader-panel" class="hidden">
             <header class="reader-top">
                 <div class="reader-title" id="reader-title">输入文本</div>
                 <div class="reader-top-actions">
+                    <button id="reader-bionic" class="ghost-btn active" aria-pressed="true" title="切换词首加粗（B）">加粗 开</button>
                     <div class="mode-selector compact">
                         <button class="mode-btn" data-mode="word">逐词</button>
                         <button class="mode-btn" data-mode="rsvp">RSVP</button>
@@ -107,13 +122,11 @@
 
             <div id="display-area">
                 <div id="rsvp-view" class="hidden">
-                    <div class="focus-tick"></div>
                     <div class="rsvp-word">
                         <span class="before"></span><span class="orp"></span><span class="after"></span>
                     </div>
-                    <div class="focus-tick"></div>
                 </div>
-                <div id="stream-view" class="hidden"><span id="stream-text"></span><span class="caret" aria-hidden="true"></span></div>
+                <div id="stream-view" class="hidden"><span id="stream-text"></span></div>
             </div>
 
             <footer class="reader-bottom">
@@ -125,7 +138,7 @@
                     <button id="restart-btn" class="ghost-btn">重读</button>
                     <button id="pause-btn" class="primary-btn pill">暂停</button>
                     <div class="speed-field inline">
-                        <input type="range" id="reader-speed" min="60" max="10000" step="10" value="300" aria-label="阅读速度">
+                        <input type="range" id="reader-speed" min="0" max="1000" step="1" value="239" aria-label="阅读速度">
                         <span class="speed-readout"><b id="reader-speed-value">300</b> 词/分</span>
                     </div>
                     <span id="time-left" class="time-left"></span>

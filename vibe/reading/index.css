@@ -14,6 +14,8 @@
     --line: #2a2a33;
     --muted: #9a97a0;
     --faint: #6b6873;
+    --bionic-dim: 77.5%;
+    --bionic-weight: 600;
 }
 
 @supports (color: color-mix(in srgb, red 50%, blue)) {
@@ -32,7 +34,7 @@ html {
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: var(--bg-color);
     color: var(--text-color);
     min-height: 100vh;
@@ -92,6 +94,11 @@ button {
 .ghost-btn:hover {
     color: var(--text-color);
     border-color: var(--muted);
+}
+
+.ghost-btn.active {
+    color: var(--text-color);
+    border-color: var(--accent);
 }
 
 .primary-btn {
@@ -175,6 +182,18 @@ input[type="range"]::-moz-range-thumb {
     border: none;
     border-radius: 50%;
     background: var(--accent);
+}
+
+input[type="range"]:disabled {
+    cursor: not-allowed;
+}
+
+input[type="range"]:disabled::-webkit-slider-thumb {
+    background: var(--muted);
+}
+
+input[type="range"]:disabled::-moz-range-thumb {
+    background: var(--muted);
 }
 
 input[type="checkbox"] {
@@ -531,6 +550,87 @@ h1 {
     font-size: 12px;
 }
 
+.bionic-field {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.switch-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    flex: none;
+}
+
+.switch-item input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+}
+
+.switch {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    flex: none;
+    border-radius: 999px;
+    background: var(--line);
+    transition: background-color 0.2s;
+}
+
+.switch::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: transform 0.2s, background-color 0.2s;
+}
+
+.switch-item input:checked + .switch {
+    background: var(--accent);
+}
+
+.switch-item input:checked + .switch::after {
+    transform: translateX(14px);
+    background: #fff;
+}
+
+.switch-item input:focus-visible + .switch {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.switch-text {
+    transition: color 0.2s;
+}
+
+.switch-item:hover .switch-text {
+    color: var(--text-color);
+}
+
+.strength-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 170px;
+    transition: opacity 0.2s;
+}
+
+#bionic-row.off .strength-field {
+    opacity: 0.4;
+}
+
 .speed-field {
     display: flex;
     align-items: center;
@@ -651,15 +751,8 @@ input[type="color"]::-moz-color-swatch {
 #rsvp-view {
     width: 100%;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 24px;
-}
-
-.focus-tick {
-    width: 1px;
-    height: 16px;
-    background: var(--faint);
+    justify-content: center;
 }
 
 .rsvp-word {
@@ -667,7 +760,7 @@ input[type="color"]::-moz-color-swatch {
     grid-template-columns: minmax(0, 1fr) 2ch minmax(0, 1fr);
     align-items: baseline;
     width: min(760px, 92vw);
-    font-family: 'SF Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+    font-family: 'Courier New', 'Consolas', 'Monaco', 'Microsoft YaHei', monospace;
     font-size: clamp(2rem, 6.5vw, 3.4rem);
     font-weight: 400;
     line-height: 1.3;
@@ -707,23 +800,32 @@ input[type="color"]::-moz-color-swatch {
     overflow-wrap: anywhere;
 }
 
-.caret {
-    display: inline-block;
-    width: 2px;
-    height: 1.05em;
-    margin-left: 2px;
-    vertical-align: -0.15em;
-    background: var(--accent);
-    animation: blink 1.1s steps(2, start) infinite;
+#stream-text .w {
+    color: var(--text-color);
 }
 
-@keyframes blink {
-    50% { opacity: 0; }
+#stream-text .w b {
+    font-weight: inherit;
+    color: inherit;
 }
 
-#stream-view.paused .caret {
-    animation: none;
-    opacity: 0.35;
+html.bionic #stream-text .w {
+    color: var(--muted);
+    color: color-mix(in srgb, var(--text-color) var(--bionic-dim), var(--bg-color));
+}
+
+html.bionic #stream-text .w b {
+    font-weight: var(--bionic-weight);
+    color: var(--text-color);
+}
+
+#stream-text .w.new {
+    animation: wordIn 0.3s ease both;
+}
+
+@keyframes wordIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .reader-bottom {
@@ -817,8 +919,25 @@ input[type="color"]::-moz-color-swatch {
         padding: 9px 16px;
     }
 
+    .bionic-field {
+        gap: 12px;
+    }
+
+    .strength-field {
+        min-width: 100%;
+    }
+
     .reader-top {
         padding: 12px 14px;
+    }
+
+    .reader-top-actions {
+        gap: 6px;
+    }
+
+    .reader-top-actions .ghost-btn {
+        padding: 6px 10px;
+        font-size: 12px;
     }
 
     .reader-bottom {
@@ -848,9 +967,5 @@ input[type="color"]::-moz-color-swatch {
     * {
         animation: none !important;
         transition: none !important;
-    }
-
-    .caret {
-        opacity: 1;
     }
 }

@@ -1,4 +1,6 @@
 const el = (id) => document.getElementById(id);
+const SPEED_MIN = 60;
+const SPEED_MAX = 50000;
 
 const App = {
     words: [],
@@ -9,13 +11,16 @@ const App = {
     isFinished: false,
     mode: 'word',
     speed: 300,
+    bionic: true,
+    bionicStrength: 45,
     timer: null,
     segmenter: null,
     sourceTab: 'text',
     source: null,
     busy: false,
     followStream: true,
-    lastStreamEnd: 0,
+    renderedCount: 0,
+    streamPos: 0,
     speedDebounce: null,
     countDebounce: null,
     toastTimer: null,
@@ -24,6 +29,7 @@ const App = {
         this.initSegmenter();
         this.bindEvents();
         this.loadColors();
+        this.loadPrefs();
         this.setMode(this.mode);
         this.updateTextCount();
         this.updateStartState();
@@ -51,6 +57,10 @@ const App = {
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.addEventListener('click', () => this.setMode(btn.dataset.mode));
         });
+
+        el('bionic-toggle').addEventListener('change', (e) => this.setBionic(e.target.checked));
+        el('reader-bionic').addEventListener('click', () => this.setBionic(!this.bionic));
+        el('bionic-strength').addEventListener('input', (e) => this.setBionicStrength(Number(e.target.value)));
 
         el('text-input').addEventListener('input', () => {
             this.updateStartState();
@@ -95,8 +105,8 @@ const App = {
             this.updateStartState();
         });
 
-        el('speed-slider').addEventListener('input', (e) => this.setSpeed(Number(e.target.value), 'setup'));
-        el('reader-speed').addEventListener('input', (e) => this.setSpeed(Number(e.target.value), 'reader'));
+        el('speed-slider').addEventListener('input', (e) => this.setSpeed(this.sliderToSpeed(Number(e.target.value)), 'setup'));
+        el('reader-speed').addEventListener('input', (e) => this.setSpeed(this.sliderToSpeed(Number(e.target.value)), 'reader'));
         el('progress-slider').addEventListener('input', (e) => this.seek(Number(e.target.value)));
 
         el('bg-color').addEventListener('input', (e) => {
@@ -141,13 +151,72 @@ const App = {
                 break;
             case 'ArrowUp':
                 e.preventDefault();
-                this.setSpeed(this.speed + 10);
+                this.setSpeed(this.speed * 1.15);
                 break;
             case 'ArrowDown':
                 e.preventDefault();
-                this.setSpeed(this.speed - 10);
+                this.setSpeed(this.speed / 1.15);
+                break;
+            case 'b':
+            case 'B':
+                this.setBionic(!this.bionic);
                 break;
         }
+    },
+
+    /* ---------- Bionic 加粗 ---------- */
+
+    syncBionicUI() {
+        const root = document.documentElement;
+        root.classList.toggle('bionic', this.bionic);
+        root.style.setProperty('--bionic-dim', (100 - this.bionicStrength * 0.5) + '%');
+        root.style.setProperty('--bionic-weight', this.bionicStrength < 34 ? 500 : (this.bionicStrength < 67 ? 600 : 700));
+        el('bionic-toggle').checked = this.bionic;
+        el('bionic-strength').value = this.bionicStrength;
+        el('bionic-strength').disabled = !this.bionic;
+        el('bionic-strength-value').textContent = this.bionicStrength;
+        el('bionic-row').classList.toggle('off', !this.bionic);
+        const btn = el('reader-bionic');
+        btn.classList.toggle('active', this.bionic);
+        btn.setAttribute('aria-pressed', String(this.bionic));
+        btn.textContent = this.bionic ? '加粗 开' : '加粗 关';
+    },
+
+    setBionic(on) {
+        this.bionic = !!on;
+        this.syncBionicUI();
+        this.savePrefs();
+        this.toast(this.bionic ? '词首加粗已开启' : '词首加粗已关闭');
+    },
+
+    setBionicStrength(value) {
+        this.bionicStrength = Math.min(100, Math.max(0, Math.round(value)));
+        this.syncBionicUI();
+        this.savePrefs();
+    },
+
+    savePrefs() {
+        try {
+            localStorage.setItem('reader-bionic', this.bionic ? '1' : '0');
+            localStorage.setItem('reader-bionic-strength', String(this.bionicStrength));
+        } catch (e) {
+            /* 隐私模式下忽略 */
+        }
+    },
+
+    loadPrefs() {
+        let on = true;
+        let strength = 45;
+        try {
+            on = localStorage.getItem('reader-bionic') !== '0';
+            const s = parseInt(localStorage.getItem('reader-bionic-strength'), 10);
+            if (!isNaN(s)) strength = s;
+        } catch (e) {
+            /* 使用默认值 */
+        }
+        this.bionic = on;
+        this.bionicStrength = Math.min(100, Math.max(0, strength));
+        this.syncBionicUI();
     },
 
     /* ---------- 文本来源 ---------- */
@@ -561,31 +630,37 @@ const App = {
         this.isFinished = false;
         this.isPlaying = true;
         this.followStream = true;
-        this.lastStreamEnd = 0;
+        this.renderedCount = 0;
+        this.streamPos = 0;
         el('reader-title').textContent = this.sourceTab === 'file' && this.source ? this.source.name : '输入文本';
         el('setup-panel').classList.add('hidden');
         el('reader-panel').classList.remove('hidden');
         const ps = el('progress-slider');
         ps.max = this.words.length - 1;
         ps.value = 0;
-        el('reader-speed').value = this.speed;
+        el('reader-speed').value = this.speedToSlider(this.speed);
         el('reader-speed-value').textContent = this.speed;
         el('pause-btn').textContent = '暂停';
-        el('stream-view').classList.remove('paused');
+        this.syncBionicUI();
         this.updateDisplay();
         this.scheduleNext();
     },
 
     scheduleNext() {
         if (!this.isPlaying) return;
-        const delay = (60000 / this.speed) * this.pauseFactor(this.words[this.currentIndex] || '');
+        const interval = 60000 / this.speed;
+        const single = interval >= 30;
+        const step = single ? 1 : Math.ceil(30 / interval);
+        const delay = single
+            ? interval * this.pauseFactor(this.words[this.currentIndex] || '')
+            : step * interval;
         this.timer = setTimeout(() => {
             this.timer = null;
             if (this.currentIndex >= this.words.length - 1) {
                 this.finish();
                 return;
             }
-            this.currentIndex++;
+            this.currentIndex = Math.min(this.words.length - 1, this.currentIndex + step);
             this.updateDisplay();
             this.scheduleNext();
         }, delay);
@@ -607,7 +682,6 @@ const App = {
         this.isPlaying = false;
         this.clearTimer();
         el('pause-btn').textContent = '继续';
-        el('stream-view').classList.add('paused');
     },
 
     resume() {
@@ -617,7 +691,6 @@ const App = {
         }
         this.isPlaying = true;
         el('pause-btn').textContent = '暂停';
-        el('stream-view').classList.remove('paused');
         this.scheduleNext();
     },
 
@@ -634,7 +707,6 @@ const App = {
         this.isFinished = true;
         this.clearTimer();
         el('pause-btn').textContent = '重读';
-        el('stream-view').classList.add('paused');
         this.updateTimeLeft();
         this.toast('阅读完成');
     },
@@ -643,10 +715,9 @@ const App = {
         this.currentIndex = 0;
         this.isFinished = false;
         this.isPlaying = true;
-        this.lastStreamEnd = 0;
+        this.renderedCount = 0;
         this.followStream = true;
         el('pause-btn').textContent = '暂停';
-        el('stream-view').classList.remove('paused');
         this.clearTimer();
         this.updateDisplay();
         this.scheduleNext();
@@ -664,17 +735,32 @@ const App = {
         if (!this.words.length) return;
         this.currentIndex = Math.min(this.words.length - 1, Math.max(0, index));
         this.isFinished = false;
-        this.lastStreamEnd = 0;
+        this.renderedCount = 0;
         this.followStream = true;
         el('pause-btn').textContent = this.isPlaying ? '暂停' : '继续';
         this.updateDisplay();
         if (this.isPlaying) this.resetTimer();
     },
 
+    roundSpeed(v) {
+        if (v < 1000) return Math.round(v / 10) * 10;
+        if (v < 10000) return Math.round(v / 50) * 50;
+        return Math.round(v / 100) * 100;
+    },
+
+    speedToSlider(speed) {
+        return Math.round(1000 * Math.log(speed / SPEED_MIN) / Math.log(SPEED_MAX / SPEED_MIN));
+    },
+
+    sliderToSpeed(v) {
+        return SPEED_MIN * Math.pow(SPEED_MAX / SPEED_MIN, v / 1000);
+    },
+
     setSpeed(value, from) {
-        this.speed = Math.min(10000, Math.max(60, Math.round(value)));
-        if (from !== 'setup') el('speed-slider').value = this.speed;
-        if (from !== 'reader') el('reader-speed').value = this.speed;
+        this.speed = Math.min(SPEED_MAX, Math.max(SPEED_MIN, this.roundSpeed(value)));
+        const pos = this.speedToSlider(this.speed);
+        if (from !== 'setup') el('speed-slider').value = pos;
+        if (from !== 'reader') el('reader-speed').value = pos;
         el('speed-value').textContent = this.speed;
         el('reader-speed-value').textContent = this.speed;
         this.updateTimeLeft();
@@ -689,11 +775,53 @@ const App = {
         document.querySelectorAll('.mode-btn').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.mode === mode);
         });
-        this.lastStreamEnd = 0;
+        el('reader-bionic').classList.toggle('hidden', mode !== 'word');
+        this.renderedCount = 0;
         if (!el('reader-panel').classList.contains('hidden')) this.updateDisplay();
     },
 
     /* ---------- 显示 ---------- */
+
+    makeWordSpan(seg, animate) {
+        const span = document.createElement('span');
+        span.className = animate ? 'w new' : 'w';
+        const text = seg.text;
+        const n = Math.max(1, Math.ceil(text.length / 2));
+        const b = document.createElement('b');
+        b.textContent = text.slice(0, n);
+        span.append(b);
+        if (text.length > n) span.append(text.slice(n));
+        return span;
+    },
+
+    renderStream() {
+        const view = el('stream-view');
+        const target = el('stream-text');
+        const idx = this.currentIndex;
+        if (this.renderedCount > idx + 1) {
+            this.renderedCount = 0;
+        }
+        if (this.renderedCount === 0) {
+            target.textContent = '';
+            this.streamPos = 0;
+        }
+        if (this.renderedCount <= idx) {
+            const animate = this.speed <= 1200 && this.renderedCount > 0;
+            const frag = document.createDocumentFragment();
+            for (let i = this.renderedCount; i <= idx; i++) {
+                const seg = this.segments[i];
+                if (!seg) break;
+                if (seg.start > this.streamPos) {
+                    frag.append(this.originalText.slice(this.streamPos, seg.start));
+                }
+                frag.append(this.makeWordSpan(seg, animate || (idx === 0 && i === 0)));
+                this.streamPos = seg.end;
+            }
+            target.append(frag);
+            this.renderedCount = idx + 1;
+        }
+        if (this.followStream) view.scrollTop = view.scrollHeight;
+    },
 
     updateDisplay() {
         const total = this.words.length;
@@ -713,16 +841,7 @@ const App = {
         } else {
             rsvp.classList.add('hidden');
             stream.classList.remove('hidden');
-            const seg = this.segments[this.currentIndex];
-            const end = seg ? seg.end : 0;
-            const target = el('stream-text');
-            if (this.lastStreamEnd > 0 && end >= this.lastStreamEnd) {
-                target.append(this.originalText.slice(this.lastStreamEnd, end));
-            } else {
-                target.textContent = this.originalText.slice(0, end);
-            }
-            this.lastStreamEnd = end;
-            if (this.followStream) stream.scrollTop = stream.scrollHeight;
+            this.renderStream();
         }
     },
 
@@ -789,7 +908,7 @@ const App = {
         t.textContent = msg;
         t.classList.add('show');
         clearTimeout(this.toastTimer);
-        this.toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+        this.toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
     }
 };
 

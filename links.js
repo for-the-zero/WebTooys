@@ -438,7 +438,7 @@ var links = [
         name: "Taple2",
         icon: "table_chart--outlined",
         desc: "A pretty simple table app based on canvas",
-        url: "./vibe/taple2/index.html",
+        url: "./builts/taple2/index.html",
         github: "https://github.com/for-the-zero/Taple",
         slot: {
             time: 33,

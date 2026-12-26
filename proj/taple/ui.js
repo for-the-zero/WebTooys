@@ -129,7 +129,7 @@ ele_menu_btn.on('click',function(){
     };
 });
 ele_gonewversion.on('click',function(){
-    window.open(window.location.origin + '/vibe/taple2/index.html', '_blank');
+    window.open(window.location.origin + '/builts/taple2/index.html', '_blank');
 });
 ele_saveimg.on('click',function(){
     let width = 20 + now_table.heads.rowh_height;
